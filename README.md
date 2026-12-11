@@ -2,6 +2,10 @@
 
 Framesill conforms short video edits against the original decoded frames. It generates a matching browser proxy, stores frame-indexed cut and caption decisions, checks relinked originals, and verifies the finished picture and captions before exposing them for download.
 
+![Framesill on desktop with a preview of the generated test clip, two ordered cuts, caption ranges and three verified download links](docs/screenshots/desktop.png)
+
+The color pattern and its embedded counter are part of the generated test clip. The monitor reads presentation time from the decoded frame ledger and shows it below the player. [View the narrow layout](docs/screenshots/narrow.png).
+
 ## Run locally
 
 Use Node.js 24+ and FFmpeg with `ffprobe` and the `libx264` encoder on PATH. Current native Homebrew FFmpeg and Ubuntu 24.04 FFmpeg are the verification targets. No npm dependencies are needed to run the editor.
