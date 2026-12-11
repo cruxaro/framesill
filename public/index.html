@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Framesill — Video conform</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><strong>Framesill</strong><span class="brand-title">Video conform</span></div>
+    <div class="bar-actions"><button id="import" type="button">Import video</button><button id="render" type="button" class="primary" disabled>Verify and export</button></div>
+    <input id="import-file" type="file" accept=".mp4,.mov,.mkv,.webm,video/*" hidden>
+    <input id="relink-file" type="file" accept=".mp4,.mov,.mkv,.webm,video/*" hidden>
+    <input id="edl-file" type="file" accept=".json,application/json" hidden>
+  </header>
+  <main>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <div class="desk">
+      <aside class="bin panel" aria-labelledby="bin-heading">
+        <div class="panel-head"><h2 id="bin-heading">Sources</h2><span id="source-count">0 / 6</span></div>
+        <ul id="source-list" class="source-list"></ul>
+        <div id="source-details"></div>
+      </aside>
+      <section class="monitor panel" aria-labelledby="preview-heading">
+        <div class="panel-head"><h2 id="preview-heading">Source monitor</h2><span id="preview-format"></span></div>
+        <div class="player">
+          <video id="preview" controls playsinline preload="metadata" aria-label="Editing proxy" hidden></video>
+          <div class="empty-player" id="empty-preview">
+            <div class="viewfinder" aria-hidden="true"></div>
+            <p>Import a video to generate its editing proxy.</p>
+          </div>
+        </div>
+        <div class="transport">
+          <div class="playhead"><span id="frame-label">—</span><output id="time-label">00:00.000</output></div>
+          <label class="sr" for="scrubber">Preview frame</label><input id="scrubber" type="range" min="0" max="0" value="0" disabled>
+          <div class="mark-actions">
+            <button id="mark-in" type="button" disabled>Mark in</button>
+            <button id="mark-out" type="button" disabled>Mark out</button>
+          </div>
+        </div>
+      </section>
+      <section class="inspector panel" aria-labelledby="edit-heading">
+        <div class="panel-head"><h2 id="edit-heading">Edit range</h2><span>Source frames</span></div>
+        <div class="editor">
+          <form id="range-form">
+            <div class="range-fields">
+              <label>In <span class="field-note">included</span><input id="range-in" type="number" min="0" value="0" required></label>
+              <label>Out <span class="field-note">excluded</span><input id="range-out" type="number" min="1" value="1" required></label>
+            </div>
+            <p class="range-readout" id="range-readout">Select a source to set frame boundaries.</p>
+            <div class="bar-actions"><button id="append-cut" type="submit" class="primary" disabled>Add cut</button><button id="new-cut" type="button" hidden>New range</button></div>
+          </form>
+          <form id="caption-form">
+            <label for="caption">Caption for this range</label>
+            <textarea id="caption" rows="3" maxlength="420" placeholder="Enter caption text"></textarea>
+            <div class="bar-actions"><button id="append-caption" type="submit" disabled>Add caption</button><button id="new-caption" type="button" hidden>New caption</button></div>
+          </form>
+        </div>
+      </section>
+    </div>
+    <section class="timeline panel" aria-labelledby="timeline-heading">
+      <div class="panel-head"><h2 id="timeline-heading">Timeline</h2><div class="bar-actions"><span id="timeline-duration">00:00.000</span><button id="load-edl" type="button">Load EDL</button><button id="save-edl" type="button">Save EDL</button></div></div>
+      <div class="timeline-scroll" tabindex="0" aria-label="Scrollable timeline" role="region">
+        <div class="timeline-grid" id="tracks">
+          <span class="track-label">Time</span><div class="ruler" id="ruler"></div>
+          <span class="track-label">Picture</span><div id="picture-track" class="picture-track"></div>
+          <span class="track-label">Captions</span><div id="caption-track" class="caption-track"></div>
+        </div>
+      </div>
+      <div class="timeline-lists">
+        <section aria-labelledby="cuts-heading"><h3 id="cuts-heading">Cuts</h3><ol id="cut-list" class="edit-list"></ol></section>
+        <section aria-labelledby="captions-heading"><h3 id="captions-heading">Source captions</h3><ul id="caption-list" class="edit-list"></ul></section>
+      </div>
+    </section>
+    <section id="delivery" class="delivery panel" aria-labelledby="delivery-heading" hidden>
+      <div class="panel-head"><h2 id="delivery-heading">Verified export</h2><span id="delivery-state"></span></div>
+      <p id="delivery-summary"></p>
+      <div class="bar-actions">
+        <a href="/export/picture.mp4">Picture MP4</a>
+        <a href="/export/captions.vtt">Captions WebVTT</a>
+        <a href="/export/verification.json">Verification report</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
