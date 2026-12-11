@@ -39,7 +39,7 @@ test('edits checked proxy ranges, diagnoses relink drift, and downloads a verifi
   await page.getByRole('button', { name: 'Unlink copy' }).click();
   await expect(page.getByText('Proxy only')).toBeVisible();
   await page.locator('#relink-file').setInputFiles(shifted);
-  await expect(page.getByRole('status')).toContainText('frame-time at frame 2');
+  await expect(page.locator('#notice')).toContainText('frame-time at frame 2');
   await expect(page.getByText('Proxy only')).toBeVisible();
   await page.locator('#relink-file').setInputFiles(native);
   await expect(page.getByRole('button', { name: 'Replace original' })).toBeVisible();
