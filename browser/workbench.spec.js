@@ -46,11 +46,29 @@ test('edits checked proxy ranges, diagnoses relink drift, and downloads a verifi
   await page.getByRole('button', { name: 'Verify and export' }).click();
   await expect(page.getByRole('heading', { name: 'Verified export' })).toBeVisible();
   await expect(page.locator('#delivery-summary')).toHaveText('5 decoded frames · 00:00.241 · 2 caption cues');
+  const deliveryLinks = page.locator('#delivery a');
+  const previous = await deliveryLinks.evaluateAll(links => links.map(link => link.getAttribute('href')));
+  expect(new Set(previous.map(href => href.split('/')[2])).size).toBe(1);
   const written = page.waitForEvent('download');
   await page.getByRole('link', { name: 'Verification report' }).click();
   const report = JSON.parse(await readFile(await (await written).path(), 'utf8'));
   expect(report.outputPTS).toEqual([0, 70000, 100000, 160000, 221000]);
   expect(report.verified).toEqual(true);
+  expect(String(report.exportRevision)).toBe(previous[0].split('/')[2]);
+
+  await page.getByRole('button', { name: 'Verify and export' }).click();
+  await expect(deliveryLinks.first()).not.toHaveAttribute('href', previous[0]);
+  for (const href of previous) {
+    const stale = await page.request.get(href);
+    expect(stale.status()).toBe(410);
+    expect((await stale.json()).details.kind).toBe('stale-export');
+  }
+  const active = await deliveryLinks.evaluateAll(links => links.map(link => link.getAttribute('href')));
+  for (const href of active) {
+    const current = await page.request.head(href);
+    expect(current.ok()).toBe(true);
+    expect(current.headers()['x-framesill-export-revision']).toBe(active[0].split('/')[2]);
+  }
 
   await page.screenshot({ path: info.outputPath('framesill-desktop.png'), animations: 'disabled', fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });

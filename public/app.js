@@ -257,8 +257,11 @@ function draw() {
   const output = state.export;
   $('delivery').hidden = !output;
   if (output) {
-    $('delivery-state').textContent = output.stale ? 'From an earlier edit' : 'All checks passed';
+    $('delivery-state').textContent = 'Revision ' + output.revision + (output.stale ? ' · earlier edit' : ' · all checks passed');
     $('delivery-summary').textContent = output.frames + ' decoded frames · ' + tc(output.durationUs) + ' · ' + output.cues + ' caption cues';
+    for (const link of $('delivery').querySelectorAll('[data-export-file]')) {
+      link.href = '/export/' + output.revision + '/' + link.dataset.exportFile;
+    }
   }
 }
 

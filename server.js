@@ -1,6 +1,5 @@
 import { createServer } from 'node:http';
-import { constants } from 'node:fs';
-import { open, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { openWorkspace } from './lib/workspace.js';
 import { MediaError } from './lib/timeline.js';
 
@@ -42,7 +41,7 @@ async function readEdit(request) {
 }
 
 async function sendFile(request, response, item) {
-  const fd = await open(item.path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  const { fd } = item;
   let streaming = false;
   try {
     const stat = await fd.stat();
@@ -50,6 +49,7 @@ async function sendFile(request, response, item) {
     const size = stat.size;
     const headers = { 'Content-Type': item.mime, 'Accept-Ranges': 'bytes' };
     if (item.download) headers['Content-Disposition'] = 'attachment; filename="' + item.download + '"';
+    if (item.revision) headers['X-Framesill-Export-Revision'] = String(item.revision);
     let start = 0;
     let end = size - 1;
     let partial = false;
@@ -94,7 +94,7 @@ async function route(request, response) {
       return response.end(request.method === 'HEAD' ? undefined : page.body);
     }
     if (path === '/api/workspace') return json(response, 200, workspace.view());
-    const file = await workspace.mediaFile(path ?? '');
+    const file = await workspace.openMedia(path ?? '');
     if (file) return sendFile(request, response, file);
   }
   if (request.method === 'POST') {
@@ -123,7 +123,10 @@ async function route(request, response) {
 const server = createServer({ requestTimeout: 120_000, headersTimeout: 10_000, maxHeaderSize: 8192 }, (request, response) => {
   route(request, response).catch(error => {
     if (response.headersSent) return response.destroy();
-    if (error instanceof MediaError) return json(response, 422, { error: error.message, details: error.details });
+    if (error instanceof MediaError) {
+      const status = error.details?.kind === 'stale-export' ? 410 : 422;
+      return json(response, status, { error: error.message, details: error.details });
+    }
     if (error.code === 'ENOENT') return json(response, 404, { error: 'The requested file is missing.' });
     console.error('Framesill workspace operation failed:', error.code ?? error.name);
     return json(response, 500, { error: 'The workspace operation failed. Check local storage and try again.' });

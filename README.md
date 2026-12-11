@@ -19,8 +19,8 @@ Open [Framesill](http://127.0.0.1:8082). Set `FRAMESILL_PORT` for a different lo
 1. **Import video** decodes source frame evidence and builds a reduced-size H.264 proxy. Select a source and scrub the monitor by frame.
 2. **Mark in** selects the current frame. **Mark out** makes the current frame the last included frame. The edit panel always shows an inclusive in-frame and an exclusive out-frame. Add cuts and reorder them in the cut list.
 3. Add a caption against a source frame range. The caption track shows where those source cues land after trimming, rearranging, and repeating cuts.
-4. **Unlink copy** releases the workspace's copy while keeping the proxy and ledger. **Relink original** checks the selected replacement's picture size, decoded frame count, presentation timing, and decoded frame hashes. Files with a different wrapper can relink if the decoded evidence agrees.
-5. **Verify and export** writes a lossless H.264 picture MP4, a WebVTT sidecar, and a JSON report. Download each from the verified export panel. If you edit again, the panel marks those files as an earlier export.
+4. **Unlink copy** releases the workspace's original copies while keeping the proxy and ledger. **Relink original** checks the selected replacement's picture size, decoded frame count, presentation timing, and decoded frame hashes. Files with a different wrapper can relink if the decoded evidence agrees. The verified replacement becomes active when workspace state commits.
+5. **Verify and export** writes a lossless H.264 picture MP4, a WebVTT sidecar, and a JSON report. All three download links are tied to the displayed export revision. If you edit again, the panel marks those files as an earlier export. Once another render publishes, reload the editor if an older link reports that its revision has been superseded.
 
 The editor persists its current sources and edit decisions. **Save EDL** exports the decisions as JSON that can be loaded back into the same source workspace. The EDL references workspace source IDs and contains no media.
 
@@ -50,6 +50,6 @@ The browser test uses installed Google Chrome for H.264 playback. Tests generate
 
 ## Interrupted sessions
 
-Stop the prior server before opening the same workspace. A crash can leave a `.server.lock` with its PID. Verify that the recorded process has exited before removing that lock. Preserve `workspace.json` and its numbered source and render directories. If a `.work` staging directory or `workspace.json.pending` remains, move it outside the workspace before restart. A numbered source directory absent from `workspace.json` is from an interrupted import. Preserve it outside the workspace if you need to inspect that media. The published edit and verification report remain the reference for completed operations.
+Stop the prior server before opening the same workspace. A crash can leave a `.server.lock` with its PID. Verify that the recorded process has exited before removing that lock. Preserve `workspace.json` and its numbered source and render directories. If a `.work` staging directory or `workspace.json.pending` remains, move it outside the workspace before restart. A numbered source directory absent from `workspace.json` is from an interrupted import. Preserve it outside the workspace if you need to inspect that media. Each source keeps up to two original copies so a failed relink remains recoverable. Keep both copies with the published workspace state if you need to recover an interrupted relink.
 
 [MIT license](LICENSE) · [Security boundaries](SECURITY.md)
