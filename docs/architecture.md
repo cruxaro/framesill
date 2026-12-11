@@ -6,7 +6,7 @@ FFprobe decodes presentation-order timestamps. The ledger stores frame start and
 
 A relink must reproduce the ledger frame for frame, including exact source timestamp positions after normalization and decoded image content. A different file can match if it decodes to the same evidence. Failed relinks retain the current linkage and return the first evidence discrepancy.
 
-A render selects frame ranges in their edit list order and assigns explicit PTS on a 1 MHz output clock. H.264 is lossless for the documented 8-bit input pixel format. The output is published only after decoding it again and comparing its frame count, timeline, terminal endpoint, and hashes with the expected trace. The verifier separately re-parses written WebVTT cue timing. Caption ranges are mapped per cut intersection. Endpoints are rounded to milliseconds for WebVTT.
+A render selects frame ranges in their edit list order and assigns explicit PTS on a 1 MHz output clock. H.264 is lossless for the documented 8-bit input pixel format. The output is published only after decoding it again and comparing picture dimensions, the zero timeline origin, frame count, timeline, terminal endpoint, and hashes with the expected trace. The verifier separately re-parses written WebVTT cue timing. Caption ranges are mapped per cut intersection. Endpoints are rounded to milliseconds for WebVTT.
 
 ## Sources
 

@@ -24,7 +24,9 @@ test('decoded VFR picture and WebVTT agree with known source frame and caption b
   try {
     const { id } = await store.importAsset(createReadStream(original), 'Synthetic VFR.mov');
     const proxy = await store.mediaFile('/media/' + id + '/proxy.mp4');
-    assert.deepEqual((await inspectPicture(proxy.path, { hashes: false })).ledger.starts, fixtureTimes);
+    const proxyEvidence = await inspectPicture(proxy.path, { hashes: false });
+    assert.deepEqual(proxyEvidence.ledger.starts, fixtureTimes);
+    assert.equal(proxyEvidence.ledger.originUs, 0);
     const edit = {
       version: 1,
       clips: [{ asset: id, start: 4, end: 7 }, { asset: id, start: 1, end: 3 }],
@@ -44,10 +46,12 @@ test('decoded VFR picture and WebVTT agree with known source frame and caption b
     const report = JSON.parse(await readFile(reportFile.path));
     assert.equal(report.verified, true);
     assert.equal(report.frameCount, 5);
+    assert.equal(report.originUs, 0);
     assert.deepEqual(report.outputPTS, [0, 70_000, 100_000, 160_000, 221_000]);
     assert.equal(report.durationUs, 241_000);
     const picture = await store.mediaFile('/export/picture.mp4');
     const result = await inspectPicture(picture.path, { output: true });
+    assert.deepEqual([result.width, result.height], [160, 90]);
     assert.deepEqual(result.hashes, [4, 5, 6, 1, 2].map(frame => expected.hashes[frame]));
     const cap = await store.mediaFile('/export/captions.vtt');
     assert.equal(await readFile(cap.path, 'utf8'),
