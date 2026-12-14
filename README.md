@@ -10,10 +10,9 @@ The color pattern and its embedded counter are part of the generated test clip. 
 
 Use Node.js 24+ and FFmpeg with `ffprobe` and the `libx264` encoder on PATH. Current native Homebrew FFmpeg and Ubuntu 24.04 FFmpeg are the verification targets. No npm dependencies are needed to run the editor.
 
-Sign in to GitHub CLI with an account that has access to the private repository.
 
 ```sh
-gh repo clone cruxaro/framesill
+git clone https://github.com/cruxaro/framesill.git
 cd framesill
 npm start
 ```
